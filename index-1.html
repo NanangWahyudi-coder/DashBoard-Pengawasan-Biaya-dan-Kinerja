@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pengawasan — Kebun Sei Silau (1KSL)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
+        .glass-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+        .slicer-btn.active { background-color: #065f46; color: #ffffff; border-color: #065f46; font-weight: 600; }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Top Navbar -->
+    <header class="bg-emerald-950 text-white px-6 py-4 shadow-md flex justify-between items-center sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-lg shadow">1KSL</div>
+            <div>
+                <h1 class="text-lg font-bold tracking-wide">DASHBOARD PENGAWASAN ANGGARAN & OPERASIONAL</h1>
+                <p class="text-xs text-emerald-300">PT Perkebunan Nusantara IV Regional I — Kebun Sei Silau (Tahun 2026)</p>
+            </div>
+        </div>
+        <div class="text-right hidden md:block">
+            <span class="text-xs bg-emerald-800/80 border border-emerald-600 px-3 py-1.5 rounded-full text-emerald-100">
+                Periode Aktif: <strong id="header-period">October 2026</strong> | <strong id="header-crop">Karet</strong>
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Layout: Konten Kiri (80%) + Slicer Kanan (20%) -->
+    <div class="max-w-[1600px] mx-auto p-5 flex flex-col lg:flex-row gap-5">
+
+        <!-- AREA KONTEN UTAMA (SEBELAH KIRI) -->
+        <main class="flex-1 space-y-5">
+
+            <!-- Row 1: 4 Kartu KPI Utama -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="glass-card p-5 border-l-4 border-l-emerald-600">
+                    <p class="text-xs font-semibold text-slate-400 uppercase">Produksi Bulan Ini</p>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-1" id="kpi-prod-bln">96,74 Ton</h2>
+                    <p class="text-xs mt-2 text-slate-500">Sd. Bulan: <span class="font-semibold text-emerald-700" id="kpi-prod-sd">1.029,27 Ton</span></p>
+                </div>
+
+                <div class="glass-card p-5 border-l-4 border-l-blue-600">
+                    <p class="text-xs font-semibold text-slate-400 uppercase">Cash Cost Bulan Ini</p>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-1" id="kpi-cc-bln">Rp 2.775,29 Jt</h2>
+                    <p class="text-xs mt-2 text-slate-500">Sd. Bulan: <span class="font-semibold text-blue-700" id="kpi-cc-sd">Rp 33.000,63 Jt</span></p>
+                </div>
+
+                <div class="glass-card p-5 border-l-4 border-l-amber-500">
+                    <p class="text-xs font-semibold text-slate-400 uppercase">Cash Cost / Kg (Sd. Bulan)</p>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-1" id="kpi-cc-kg">Rp 32.467 /Kg</h2>
+                    <p class="text-xs mt-2 text-rose-600 font-medium" id="kpi-cc-var">+Rp 3.733 vs RKAP (+12,99%)</p>
+                </div>
+
+                <div class="glass-card p-5 border-l-4 border-l-purple-600">
+                    <p class="text-xs font-semibold text-slate-400 uppercase">Sisa Anggaran Barang & Jasa</p>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-1" id="kpi-sisa-ang">Rp 1,49 Miliar</h2>
+                    <p class="text-xs mt-2 text-slate-500">Serapan: <span class="font-semibold text-purple-700" id="kpi-serapan">80,76%</span> dari Pagu</p>
+                </div>
+            </div>
+
+            <!-- Row 2: Grafik Tren Bulanan -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <div class="glass-card p-5">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 text-sm">Tren Produksi Bulanan 2026 (Ton)</h3>
+                        <span class="text-xs text-slate-400">Jan – Okt 2026</span>
+                    </div>
+                    <canvas id="chartProduksi" height="140"></canvas>
+                </div>
+
+                <div class="glass-card p-5">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 text-sm">Tren Cash Cost vs Laba Rugi (Juta Rp)</h3>
+                        <span class="text-xs text-slate-400">Jan – Okt 2026</span>
+                    </div>
+                    <canvas id="chartKeuangan" height="140"></canvas>
+                </div>
+            </div>
+
+            <!-- Row 3: Tabel Pengawasan Anggaran & Realisasi Biaya -->
+            <div class="glass-card p-5 overflow-x-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Pengawasan Anggaran Barang & Jasa (TM)</h3>
+                        <p class="text-xs text-slate-500">Monitoring Pagu Anggaran 2026 vs Permintaan Sd. Bulan Ini</p>
+                    </div>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800" id="badge-budidaya">Budidaya: Karet</span>
+                </div>
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-800 text-white text-xs uppercase">
+                            <th class="py-3 px-4 rounded-tl-lg">Cost Element</th>
+                            <th class="py-3 px-4">Uraian Pekerjaan</th>
+                            <th class="py-3 px-4 text-right">Anggaran 2026 (Rp)</th>
+                            <th class="py-3 px-4 text-right">Permintaan Sd. (Rp)</th>
+                            <th class="py-3 px-4 text-right">Sisa Anggaran (Rp)</th>
+                            <th class="py-3 px-4 text-center rounded-tr-lg">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-anggaran" class="divide-y divide-slate-200 text-slate-700">
+                        <!-- Diisi otomatis via JS -->
+                    </tbody>
+                </table>
+            </div>
